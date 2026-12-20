@@ -1,0 +1,44 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          path-type: inherit
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-libvpx mingw-w64-x86_64-pkg-config
+      - name: Build bodami.exe
+        run: |
+          mkdir -p pkg
+          CGO_ENABLED=1 CGO_LDFLAGS=-static go build -o pkg/bodami.exe .
+      - name: Make Store package (MSIX)
+        shell: pwsh
+        run: |
+          $v = "1.0.${{ github.run_number }}.0"
+          $m = (Get-Content AppxManifest.xml -Raw -Encoding UTF8).Replace("__VERSION__", $v)
+          [IO.File]::WriteAllText("pkg\AppxManifest.xml", $m, (New-Object Text.UTF8Encoding $false))
+          Copy-Item *.png pkg\
+          $tool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match "x64" } | Sort-Object FullName | Select-Object -Last 1
+          & $tool.FullName pack /d pkg /p Bodami-store.msix /o
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store
+          path: Bodami-store.msix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: pkg/bodami.exe
