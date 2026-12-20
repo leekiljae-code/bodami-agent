@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="TheVR.Bodami" Publisher="CN=9BD427C1-F4E9-4956-A55A-8E65A73F736C" Version="__VERSION__" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>Bodami</DisplayName>
+    <PublisherDisplayName>TheVR</PublisherDisplayName>
+    <Logo>StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="ko-KR"/>
+  </Resources>
+  <Applications>
+    <Application Id="Bodami" Executable="bodami.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="보다미 원격 지원" Description="가족과 지인이 내 컴퓨터를 원격으로 도와줄 수 있게 하는 무료 프로그램"
+                          BackgroundColor="transparent" Square150x150Logo="Square150x150Logo.png" Square44x44Logo="Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Wide310x150Logo.png"/>
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>
